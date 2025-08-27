@@ -3,16 +3,19 @@
 import { X } from "lucide-react";
 import { useEffect, useState } from "react";
 import Calendar from "react-calendar";
-import 'react-calendar/dist/Calendar.css';
+import "react-calendar/dist/Calendar.css";
 
 interface CalendarModalProps {
   calendarOpen: boolean;
   setCalendarOpen: (open: boolean) => void;
 }
 
-export default function CalendarModal({ calendarOpen, setCalendarOpen }: CalendarModalProps) {
+export default function CalendarModal({
+  calendarOpen,
+  setCalendarOpen,
+}: CalendarModalProps) {
   const [show, setShow] = useState(false);
-  const [date, setDate] = useState(new Date());
+  const [date, setDate] = useState<Date | null>(new Date());
 
   useEffect(() => {
     if (calendarOpen) {
@@ -33,15 +36,15 @@ export default function CalendarModal({ calendarOpen, setCalendarOpen }: Calenda
       }`}
     >
       <div
-  onClick={(e) => e.stopPropagation()}
-  className={`
-    fixed
-    inset-4 md:top-0 md:left-auto md:right-0 md:w-[400px] md:h-full
-    bg-black shadow-lg flex flex-col
-    transform transition-transform duration-300
-    ${calendarOpen ? "translate-x-0" : "translate-x-full md:translate-x-full"}
-  `}
->
+        onClick={(e) => e.stopPropagation()}
+        className={`
+          fixed
+          inset-4 md:top-0 md:left-auto md:right-0 md:w-[400px] md:h-full
+          bg-black shadow-lg flex flex-col
+          transform transition-transform duration-300
+          ${calendarOpen ? "translate-x-0" : "translate-x-full md:translate-x-full"}
+        `}
+      >
         {/* Header */}
         <div className="flex justify-between items-center p-6 border-b border-gray-700">
           <h2 className="font-semibold text-lg text-white">Calendar</h2>
@@ -52,10 +55,17 @@ export default function CalendarModal({ calendarOpen, setCalendarOpen }: Calenda
 
         {/* Calendar content */}
         <div className="flex-1 overflow-auto p-4">
-          <Calendar
-            onChange={(date: Date) => setDate(date)}
+         <Calendar
+            onChange={(value) => {
+              if (value instanceof Date) {
+                setDate(value);
+              } else if (Array.isArray(value)) {
+                setDate(value[0] || null);
+              } else {
+                setDate(null);
+              }
+            }}
             value={date}
-            className="react-calendar w-full h-full bg-black text-white border-none"
           />
         </div>
       </div>
